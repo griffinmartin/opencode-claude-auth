@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.1](https://github.com/griffinmartin/opencode-claude-auth/compare/v3.0.0...v3.0.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* update Claude Code version to 2.1.330 for Fable 5.2 ([#300](https://github.com/griffinmartin/opencode-claude-auth/issues/300)) ([35434d2](https://github.com/griffinmartin/opencode-claude-auth/commit/35434d253079ccaa80d4e9abfa04bcf7f118a405))
+
 ## [3.0.0](https://github.com/griffinmartin/opencode-claude-auth/compare/v2.2.1...v3.0.0) (2026-10-16)
 
 
