@@ -131,6 +131,27 @@ describe("Claude subscription transport", () => {
     assert.match(await response.text(), /"name": "read"/)
   })
 
+  it("handles a request whose body was already sent", async () => {
+    resetExcludedBetas()
+    const request = await prepareClaudeRequest(messageRequest(), "oauth-token")
+    const body = await request.clone().text()
+    await request.text()
+    const sent: string[] = []
+    const response = await finishClaudeResponse(
+      request,
+      new Response("long context beta is not yet available", { status: 400 }),
+      undefined,
+      async (_input, init) => {
+        sent.push(String(init?.body))
+        return new Response("ok")
+      },
+      body,
+    )
+    assert.equal(response.status, 200)
+    assert.deepEqual(sent, [body])
+    resetExcludedBetas()
+  })
+
   it("removes a rejected beta from native request retries", async () => {
     resetExcludedBetas()
     const request = await prepareClaudeRequest(messageRequest(), "oauth-token")
