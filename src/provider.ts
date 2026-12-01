@@ -158,8 +158,10 @@ export async function finishClaudeResponse(
   initial: Response,
   source?: string,
   send: Fetch = fetch,
+  body?: string,
 ): Promise<Response> {
-  const modelID = modelFromBody(await request.clone().text())
+  const text = body ?? (await request.clone().text())
+  const modelID = modelFromBody(text)
   const account = resolveAccount(source)
   let token =
     request.headers.get("authorization")?.replace(/^Bearer /i, "") ?? ""
@@ -176,7 +178,12 @@ export async function finishClaudeResponse(
         .filter((value) => value && !excludedBetas.has(value))
         .join(","),
     )
-    const clean = new Request(request.clone(), { headers: incoming })
+    const clean = new Request(request.url, {
+      method: request.method,
+      headers: incoming,
+      body: text,
+      signal: request.signal,
+    })
     const headers = buildRequestHeaders(
       clean,
       {},
@@ -235,7 +242,8 @@ export function claudeSubscriptionFetch(
   return async (input, init = {}) => {
     const request = new Request(input, init)
     const prepared = await prepareClaudeRequest(request, accessToken, source)
+    const body = await prepared.clone().text()
     const response = await sendRequest(prepared, send)
-    return finishClaudeResponse(prepared, response, source, send)
+    return finishClaudeResponse(prepared, response, source, send, body)
   }
 }

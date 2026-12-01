@@ -155,7 +155,7 @@ export const ClaudeAuthPlugin = Plugin.define({
 
     // OpenCode's native Anthropic provider owns prompt conversion and streaming.
     // These HTTP hooks apply only the Claude Code subscription wire contract.
-    const requests = new WeakMap<Request, { source?: string }>()
+    const requests = new WeakMap<Request, { source?: string; body: string }>()
     await ctx.session.hook("http.request", async (event) => {
       if (event.model.providerID !== PROVIDER_ID) return
       const connection = await ctx.integration.connection.active(INTEGRATION_ID)
@@ -177,7 +177,10 @@ export const ClaudeAuthPlugin = Plugin.define({
         credential.access,
         source,
       )
-      requests.set(event.request, { source })
+      requests.set(event.request, {
+        source,
+        body: await event.request.clone().text(),
+      })
     })
     await ctx.session.hook("http.response", async (event) => {
       const context = requests.get(event.request)
@@ -187,6 +190,8 @@ export const ClaudeAuthPlugin = Plugin.define({
         event.request,
         event.response,
         context.source,
+        fetch,
+        context.body,
       )
     })
 
